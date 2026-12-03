@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연수 출석부 관리</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+<header class="topbar"><b>📋 연수 전자서명 출석부</b><span id="who" class="meta"></span></header>
+<main class="wrap">
+
+  <section id="loginView" class="card hidden">
+    <h2>관리자 로그인</h2>
+    <p class="meta">출석부를 만들고 확인하려면 관리자로 등록된 구글 계정으로 로그인하세요.</p>
+    <button id="loginBtn" class="primary">Google 계정으로 로그인</button>
+  </section>
+
+  <section id="denyView" class="card hidden">
+    <h2>권한 없음</h2>
+    <p class="meta">이 계정은 관리자로 등록되어 있지 않습니다. firebase-config.js와 Firestore 규칙의 관리자 이메일을 확인하세요.</p>
+    <button id="logoutBtn2">로그아웃</button>
+  </section>
+
+  <div id="adminView" class="hidden">
+    <!-- 목록 -->
+    <section id="listView">
+      <div class="row between" style="margin-bottom:10px">
+        <h2 style="margin:0">연수 목록</h2>
+        <button id="newBtn" class="primary">+ 새 연수</button>
+      </div>
+      <div id="tList"></div>
+    </section>
+
+    <!-- 만들기/수정 -->
+    <section id="formView" class="card hidden">
+      <h2 id="formTitle">새 연수 만들기</h2>
+      <label>연수명 *<input id="fTitle" maxlength="100" placeholder="예: 2026 과학과 수업나눔 연수"></label>
+      <div class="grid2">
+        <label>날짜<input id="fDate" type="date"></label>
+        <label>시간<input id="fTime" placeholder="예: 15:00~17:00"></label>
+      </div>
+      <label>장소<input id="fPlace" placeholder="예: ○○중학교 과학실"></label>
+      <label>주관 / 강사<input id="fHost" placeholder="예: 학교교육과정부 / 강사 홍길동"></label>
+      <label>참석 대상 명단 (선택)
+        <textarea id="fRoster" rows="8" placeholder="한 줄에 한 명: 학교, 이름&#10;예) 주례중학교, 홍길동&#10;엑셀에서 '학교·이름' 두 열을 복사해 붙여넣어도 됩니다.&#10;비워 두면 선생님들이 학교·이름을 직접 입력합니다."></textarea>
+      </label>
+      <p id="rosterCount" class="hint"></p>
+      <div class="row">
+        <button id="cancelForm">취소</button>
+        <button id="saveForm" class="primary">저장</button>
+      </div>
+    </section>
+
+    <!-- 상세 -->
+    <section id="detailView" class="hidden">
+      <button id="backList" class="link">← 연수 목록</button>
+      <div class="card">
+        <h2 id="dTitle"></h2>
+        <p id="dMeta" class="meta"></p>
+        <div class="qr-area">
+          <div id="qr"></div>
+          <div class="qr-side">
+            <p id="dStatus" class="status"></p>
+            <button id="toggleOpen"></button>
+            <button id="bigQr" class="primary">QR 화면에 크게 띄우기</button>
+            <button id="saveQr">QR 이미지 저장</button>
+            <button id="copyLink">서명 링크 복사</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <h3 style="margin:0">참석자 <span id="dCount"></span></h3>
+          <div class="row">
+            <button id="printBtn" class="primary">A4 출석부 (인쇄·PDF)</button>
+            <button id="csvBtn">엑셀(CSV)</button>
+          </div>
+        </div>
+        <table class="list">
+          <thead><tr><th>#</th><th>학교</th><th>이름</th><th>서명</th><th>시각</th><th></th></tr></thead>
+          <tbody id="aBody"></tbody>
+        </table>
+        <div id="unsignedBox" class="hidden" style="margin-top:14px">
+          <h4>미서명 <span id="uCount"></span></h4>
+          <p id="uList" class="meta"></p>
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="editBtn">연수 정보·명단 수정</button>
+        <button id="delBtn" class="danger">연수 삭제</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="qrOverlay" class="overlay hidden" title="클릭하면 닫힙니다">
+  <div class="ov-inner">
+    <h1 id="ovTitle"></h1>
+    <div id="ovQr"></div>
+    <p>📱 휴대폰 카메라로 QR코드를 찍어 출석 서명을 해 주세요</p>
+    <p id="ovCount" class="ov-count"></p>
+  </div>
+</div>
+
+<script type="module" src="admin.js"></script>
+</body>
+</html>

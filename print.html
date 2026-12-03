@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연수 출석부</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #e5e7eb; color: #111;
+    font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .toolbar {
+    position: sticky; top: 0; z-index: 5; background: #1f2937; color: #fff;
+    padding: 10px 16px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 14px;
+  }
+  .toolbar select, .toolbar button { font-size: 14px; padding: 6px 10px; border-radius: 6px; border: none; }
+  .toolbar .go { background: #2563eb; color: #fff; font-weight: 700; cursor: pointer; }
+  .toolbar small { color: #cbd5e1; }
+  #msg { text-align: center; padding: 40px; font-size: 16px; }
+
+  .page {
+    width: 210mm; height: 297mm; margin: 10mm auto; background: #fff; position: relative; overflow: hidden;
+    padding: 15mm 15mm 0; box-shadow: 0 2px 10px rgba(0,0,0,.15);
+    page-break-after: always; break-after: page;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  h1 { text-align: center; font-size: 22pt; letter-spacing: 10px; margin: 0 0 6mm; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .info th, .info td { border: 1px solid #333; padding: 2mm 3mm; font-size: 10.5pt; height: 8mm; }
+  .info th { background: #f1f3f6; width: 24mm; font-weight: 700; }
+  .att { margin-top: 5mm; }
+  .att th, .att td { border: 1px solid #333; text-align: center; font-size: 10.5pt; padding: 0 1.5mm; }
+  .att th { background: #f1f3f6; height: 9mm; }
+  .att td { height: var(--rowh); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .att td.sig { padding: .6mm 2mm; }
+  .att td.sig img { display: block; margin: auto; max-width: 100%; max-height: calc(var(--rowh) - 1.6mm); }
+  .att td.t { font-size: 9pt; color: #444; }
+  .foot {
+    position: absolute; left: 15mm; right: 15mm; bottom: 10mm;
+    display: flex; justify-content: space-between; font-size: 10pt;
+  }
+  @media print {
+    body { background: #fff; }
+    .toolbar, #msg { display: none; }
+    .page { margin: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <b>A4 출석부</b>
+    <label>정렬 <select id="sort">
+      <option value="roster">명단 순서</option>
+      <option value="school">학교·이름순</option>
+      <option value="signed">서명 순서</option>
+    </select></label>
+    <label id="incWrap"><input type="checkbox" id="inc" checked> 미서명자 칸 포함</label>
+    <label>쪽당 <select id="per">
+      <option>15</option><option selected>18</option><option>20</option><option>22</option>
+    </select>명</label>
+    <label><input type="checkbox" id="showTime" checked> 서명시각</label>
+    <button id="printBtn" class="go">🖨 인쇄 / PDF 저장</button>
+    <small>인쇄 창에서 ‘PDF로 저장’ · 용지 A4 · 여백 없음 · 배율 100%</small>
+    <span id="loginArea"></span>
+  </div>
+  <div id="msg">불러오는 중…</div>
+  <div id="pages"></div>
+<script type="module" src="print.js"></script>
+</body>
+</html>

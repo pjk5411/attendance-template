@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ▼ 관리자 구글 계정 이메일 (firebase-config.js의 ADMIN_EMAILS와 똑같이 맞추세요)
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['your-email@gmail.com'];
+    }
+
+    match /trainings/{tid} {
+      // 연수 1건 조회(서명 화면)는 누구나, 목록·생성·수정·삭제는 관리자만
+      allow get: if true;
+      allow list, create, update, delete: if isAdmin();
+
+      match /attendees/{aid} {
+        // 서명 열람·삭제는 관리자만
+        allow read, delete: if isAdmin();
+        // 수정 불가 → 같은 학교+이름으로 두 번 서명할 수 없음
+        allow update: if false;
+        // 서명 등록: 출석이 열려 있고, 형식이 맞을 때만
+        allow create: if
+          get(/databases/$(database)/documents/trainings/$(tid)).data.open == true
+          && request.resource.data.keys().hasOnly(['school', 'name', 'signature', 'signedAt'])
+          && request.resource.data.keys().hasAll(['school', 'name', 'signature', 'signedAt'])
+          && request.resource.data.school is string
+          && request.resource.data.school.size() > 0
+          && request.resource.data.school.size() <= 40
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 20
+          && request.resource.data.signature is string
+          && request.resource.data.signature.size() < 300000
+          && request.resource.data.signature.matches('data:image/png;base64,.*')
+          && request.resource.data.signedAt == request.time;
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>연수 출석 서명</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="sign">
+<main class="wrap">
+  <section id="loading" class="card center">불러오는 중…</section>
+  <section id="err" class="card center hidden"></section>
+
+  <!-- 1단계: 연수 확인 + 학교/이름 -->
+  <section id="step1" class="card hidden">
+    <p class="label">연수명</p>
+    <h2 id="tTitle"></h2>
+    <p id="tMeta" class="meta"></p>
+    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+
+    <div id="rosterBox" class="hidden">
+      <label>학교<select id="selSchool"></select></label>
+      <label>이름<select id="selName" disabled></select></label>
+      <button id="notInList" class="link">명단에 제 이름이 없어요 →</button>
+    </div>
+    <div id="manualBox" class="hidden">
+      <label>학교<input id="inSchool" maxlength="40" placeholder="예: ○○중학교" autocomplete="organization"></label>
+      <label>이름<input id="inName" maxlength="20" placeholder="예: 홍길동" autocomplete="name"></label>
+    </div>
+    <button id="toStep2" class="primary" style="width:100%;margin-top:8px;padding:14px">다음</button>
+  </section>
+
+  <!-- 2단계: 본인 확인 + 서명 -->
+  <section id="step2" class="card hidden">
+    <p class="confirm"><b id="cSchool"></b><br><span id="cName"></span> 선생님</p>
+    <div class="pad-wrap">
+      <canvas id="pad"></canvas>
+      <div class="pad-guide" id="padGuide">여기에 서명해 주세요</div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="back">이전</button>
+      <button id="clear">지우기</button>
+      <button id="submit" class="primary">제출</button>
+    </div>
+  </section>
+
+  <!-- 완료 -->
+  <section id="done" class="card center hidden">
+    <div class="check">✓</div>
+    <h2>출석 완료</h2>
+    <p id="doneMsg"></p>
+    <button id="another" class="link">다른 선생님 서명하기</button>
+  </section>
+</main>
+<script type="module" src="sign.js"></script>
+</body>
+</html>
